@@ -553,10 +553,7 @@ def format_p_unit_data(p_unit: dict) -> dict:
     metadata = p_unit.get('produktionsEnhedMetadata') or {}
     hovedbranche = metadata.get('nyesteHovedbranche') or {}
 
-    livsforloeb = p_unit.get('livsforloeb') or []
-    first_period = {}
-    if livsforloeb and isinstance(livsforloeb[0], dict):
-        first_period = livsforloeb[0].get('periode') or {}
+    periods = get_lifecycle_periods(p_unit)
 
     return {
         "p_number": p_unit.get('pNummer'),
@@ -570,8 +567,8 @@ def format_p_unit_data(p_unit: dict) -> dict:
         "email": get_email(metadata),
         "website": get_website(metadata),
         "fax": p_unit.get('telefaxNummer'),
-        "startdate": get_formatted_date(first_period.get('gyldigFra')),
-        "enddate": get_formatted_date(first_period.get('gyldigTil')),
+        "startdate": get_formatted_date(get_first_start(periods)),
+        "enddate": get_formatted_date(get_current_end(periods)),
         "industrycode": hovedbranche.get('branchekode'),
         "industrydesc": hovedbranche.get('branchetekst'),
         "employees": get_employees(metadata),
@@ -585,10 +582,7 @@ def format_company_data(company: dict, cvr_number: str) -> dict:
     hovedbranche = metadata.get('nyesteHovedbranche') or {}
     virksomhedsform = metadata.get('nyesteVirksomhedsform') or {}
 
-    livsforloeb = company.get('livsforloeb') or []
-    first_period = {}
-    if livsforloeb and isinstance(livsforloeb[0], dict):
-        first_period = livsforloeb[0].get('periode') or {}
+    periods = get_lifecycle_periods(company)
 
     company_data = {
         "vat": cvr_number,
@@ -602,7 +596,7 @@ def format_company_data(company: dict, cvr_number: str) -> dict:
         "email": get_email(metadata),
         "fax": company.get('telefaxNummer'),
         "startdate": get_formatted_date(metadata.get('stiftelsesDato')),
-        "enddate": get_formatted_date(first_period.get('gyldigTil')),
+        "enddate": get_formatted_date(get_current_end(periods)),
         "employees": get_employees(metadata),
         "addressco": get_address_field(metadata, 'conavn'),
         "industrycode": hovedbranche.get('branchekode'),
@@ -649,6 +643,28 @@ def get_combined_address(metadata: dict):
 def get_address_field(metadata: dict, field):
     address = metadata.get('nyesteBeliggenhedsadresse') or {}
     return address.get(field)
+
+# A unit or company that closed and reopened has one `livsforloeb` entry per
+# period, so the current state is the latest period, never `livsforloeb[0]`.
+# The order of the list is not guaranteed, hence the explicit min/max.
+def get_lifecycle_periods(entity: dict) -> list:
+    return [
+        entry['periode'] for entry in (entity.get('livsforloeb') or [])
+        if isinstance(entry, dict) and isinstance(entry.get('periode'), dict)
+    ]
+
+
+def get_first_start(periods: list):
+    starts = [p['gyldigFra'] for p in periods if p.get('gyldigFra')]
+    return min(starts) if starts else None
+
+
+# Dates are ISO strings (YYYY-MM-DD), so they compare chronologically as text.
+def get_current_end(periods: list):
+    if not periods or any(p.get('gyldigTil') is None for p in periods):
+        return None
+    return max(p['gyldigTil'] for p in periods)
+
 
 # Get formatted date (unchanged)
 def get_formatted_date(date):
