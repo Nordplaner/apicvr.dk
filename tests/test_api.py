@@ -239,4 +239,38 @@ class TestPages:
         response = client.get("/openapi.json")
 
         assert response.status_code == 200
-        assert f"/api/v1/{{cvrNumber}}" in response.json()["paths"]
+        assert "/api/v1/{cvrNumber}" in response.json()["paths"]
+
+    def test_renders_capital_increases(self, client):
+        entry = {
+            "offentliggoerelseId": 42,
+            "registreringTidsstempel": "2024-01-02",
+            "offentliggoerelseTidsstempel": "2024-01-03",
+            "cvrNummer": CVR,
+            "hovednavn": "Nordplaner ApS",
+            "formatted_tekst": "Kapitalforhøjelse",
+        }
+        with patch("app.main.show_capital_result", return_value=[entry]) as capital_search:
+            response = client.get(f"/da/kapitalindsigt/{CVR}")
+
+        assert response.status_code == 200
+        assert "Kapitalforhøjelse" in response.text
+        capital_search.assert_called_once_with(str(CVR))
+
+
+class TestStats:
+    @pytest.fixture(autouse=True)
+    def stats_password(self, monkeypatch):
+        monkeypatch.setenv("STATS_PASSWORD", "hemmeligt")
+
+    def test_renders_the_dashboard_for_the_right_password(self, client):
+        response = client.get("/stats", auth=("admin", "hemmeligt"))
+
+        assert response.status_code == 200
+        assert response.headers["content-type"].startswith("text/html")
+
+    @pytest.mark.parametrize("auth", [None, ("admin", "forkert")])
+    def test_refuses_without_the_right_password(self, client, auth):
+        response = client.get("/stats", auth=auth)
+
+        assert response.status_code == 401

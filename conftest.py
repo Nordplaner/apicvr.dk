@@ -16,5 +16,6 @@ app_package = types.ModuleType("app")
 app_package.__path__ = [ROOT]
 sys.modules.setdefault("app", app_package)
 
-# main.py creates its SQLite stats table on import; keep it out of the checkout.
-os.environ.setdefault("STATS_DB_PATH", os.path.join(tempfile.mkdtemp(), "stats.db"))
+# main.py creates its SQLite stats table on import and logs every request to it;
+# always a throwaway file, never an exported real one.
+os.environ["STATS_DB_PATH"] = os.path.join(tempfile.mkdtemp(), "stats.db")

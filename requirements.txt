@@ -4,4 +4,6 @@ Jinja2==3.1.6
 pydantic==2.14.4
 python-dotenv==1.2.4
 requests==2.34.2
+# FastAPI only sets a floor, and Starlette 1.0 already broke TemplateResponse.
+starlette==1.10.0
 uvicorn==0.55.0
