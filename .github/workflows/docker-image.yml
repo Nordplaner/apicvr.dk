@@ -11,14 +11,12 @@ jobs:
   test:
 
     runs-on: ubuntu-latest
+    # The Dockerfile's base image: tests run on the deployed interpreter, and
+    # setup-python ships no 3.9 for the newer runner images.
+    container: python:3.9
 
     steps:
     - uses: actions/checkout@v3
-    - name: Set up Python
-      uses: actions/setup-python@v5
-      with:
-        # Matches the Dockerfile's base image.
-        python-version: '3.9'
     - name: Install dependencies
       run: pip install -r requirements-dev.txt
     - name: Run tests
