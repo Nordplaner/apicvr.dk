@@ -64,9 +64,15 @@ def test_p_unit_startdate_is_from_the_first_period(livsforloeb, startdate):
 
 
 def test_ignores_malformed_periods():
-    livsforloeb = [None, {"periode": None}, period("2000-09-08", None), period("2000-08-29", "2000-09-07")]
+    livsforloeb = [None, {"periode": None}, "junk", period("2000-08-29", "2000-09-07")]
 
     data = searchcvr.format_p_unit_data(p_unit(livsforloeb))
 
-    assert data["enddate"] is None
+    assert data["enddate"] == "2000-09-07"
     assert data["startdate"] == "2000-08-29"
+
+
+def test_empty_gyldig_til_counts_as_open():
+    livsforloeb = [period("2000-08-29", "2000-09-07"), period("2000-09-08", "")]
+
+    assert searchcvr.format_p_unit_data(p_unit(livsforloeb))["enddate"] is None

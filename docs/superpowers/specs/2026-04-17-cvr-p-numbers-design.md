@@ -30,7 +30,7 @@ Each element mirrors the company schema where fields are meaningful for a produc
 | `website`      | extracted from `produktionsEnhedMetadata.nyesteKontaktoplysninger`     |
 | `fax`          | `telefaxNummer` (top-level on the P-unit doc, mirrors company)         |
 | `startdate`    | earliest `livsforloeb[].periode.gyldigFra`                             |
-| `enddate`      | `null` if any `livsforloeb` period is open, else the latest `gyldigTil` |
+| `enddate`      | `null` if any period is open, else the latest `gyldigTil`              |
 | `industrycode` | `produktionsEnhedMetadata.nyesteHovedbranche.branchekode`              |
 | `industrydesc` | `produktionsEnhedMetadata.nyesteHovedbranche.branchetekst`             |
 | `employees`    | `produktionsEnhedMetadata.nyesteErstMaanedsbeskaeftigelse.antalAnsatte`|

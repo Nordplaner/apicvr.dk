@@ -645,8 +645,8 @@ def get_address_field(metadata: dict, field):
     return address.get(field)
 
 # A unit or company that closed and reopened has one `livsforloeb` entry per
-# period, so the current state is the latest period, never `livsforloeb[0]`.
-# The order of the list is not guaranteed, hence the explicit min/max.
+# period, so `livsforloeb[0]` is its oldest state, not its current one. The
+# order of the list is not guaranteed, hence the explicit min/max.
 def get_lifecycle_periods(entity: dict) -> list:
     return [
         entry['periode'] for entry in (entity.get('livsforloeb') or [])
@@ -659,9 +659,10 @@ def get_first_start(periods: list):
     return min(starts) if starts else None
 
 
-# Dates are ISO strings (YYYY-MM-DD), so they compare chronologically as text.
+# Any open period means still open, even if a closed one ends later.
+# Dates are ISO strings (YYYY-MM-DD), so max() compares them chronologically.
 def get_current_end(periods: list):
-    if not periods or any(p.get('gyldigTil') is None for p in periods):
+    if not periods or any(not p.get('gyldigTil') for p in periods):
         return None
     return max(p['gyldigTil'] for p in periods)
 
