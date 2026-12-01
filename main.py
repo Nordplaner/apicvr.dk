@@ -80,27 +80,27 @@ def _base_context(request: Request) -> dict:
         docs_url = request.url_for("swagger_ui_html")
     except NoMatchFound:
         docs_url = f"{base_url}/docs"
-    return {"request": request, "base_url": base_url, "docs_url": docs_url}
+    return {"base_url": base_url, "docs_url": docs_url}
 
 
 @app.get("/")
 async def home(request: Request):
-    return templates.TemplateResponse("/homepage.html", _base_context(request))
+    return templates.TemplateResponse(request, "/homepage.html", _base_context(request))
 
 
 @app.get("/en/")
 async def home_en(request: Request):
-    return templates.TemplateResponse("/homepage_en.html", _base_context(request))
+    return templates.TemplateResponse(request, "/homepage_en.html", _base_context(request))
 
 
 @app.get("/da/mcp")
 async def mcp_da(request: Request):
-    return templates.TemplateResponse("/mcp_da.html", _base_context(request))
+    return templates.TemplateResponse(request, "/mcp_da.html", _base_context(request))
 
 
 @app.get("/en/mcp")
 async def mcp_en(request: Request):
-    return templates.TemplateResponse("/mcp_en.html", _base_context(request))
+    return templates.TemplateResponse(request, "/mcp_en.html", _base_context(request))
 
 
 @app.get("/mcp")
@@ -109,7 +109,7 @@ async def mcp_redirect():
 
 @app.get("/da/search/")
 async def search_da(request: Request):
-    return templates.TemplateResponse("/sogning.html", {"request": request})
+    return templates.TemplateResponse(request, "/sogning.html")
 
 
 @app.get("/en/company/{cvrNumber}")
@@ -121,8 +121,9 @@ async def company_en(request: Request, cvrNumber: str):
     else:
         info = search_cvr_api(cvr_int)
     return templates.TemplateResponse(
+        request,
         "/virksomhed_en.html",
-        {"request": request, "cvrNumber": cvrNumber, "info": info},
+        {"cvrNumber": cvrNumber, "info": info},
     )
 
 
@@ -136,8 +137,9 @@ async def company_frontned(request: Request, cvrNumber: str):
         info = search_cvr_api(cvr_int)
 
     return templates.TemplateResponse(
+        request,
         "/virksomhed.html",
-        {"request": request, "cvrNumber": cvrNumber, "info": info},
+        {"cvrNumber": cvrNumber, "info": info},
     )
 
 
@@ -183,17 +185,17 @@ def search(name: Optional[str] = None, cvr: Optional[int] = None, limit: int = 1
 
 @app.get("/da/kapitalsog/")
 async def search_da(request: Request):
-    return templates.TemplateResponse("/kapitalsog.html", {"request": request})
+    return templates.TemplateResponse(request, "/kapitalsog.html")
 
 
 @app.get("/da/kapitalindsigt/{cvrNumber}")
 async def company_frontned(request: Request, cvrNumber: str):
-    return templates.TemplateResponse("/kapitalresultat.html", {"request": request, "data": show_capital_result(cvrNumber)})
+    return templates.TemplateResponse(request, "/kapitalresultat.html", {"data": show_capital_result(cvrNumber)})
 
 
 @app.get("/stats")
 async def stats_dashboard(request: Request, _: bool = Depends(_verify_stats_auth)):
-    return templates.TemplateResponse("/stats.html", {"request": request, "stats": get_stats()})
+    return templates.TemplateResponse(request, "/stats.html", {"stats": get_stats()})
 
 
 @app.get("/robots.txt", response_class=PlainTextResponse)
