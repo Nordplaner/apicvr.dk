@@ -11,12 +11,11 @@ jobs:
   test:
 
     runs-on: ubuntu-latest
-    # The Dockerfile's base image: tests run on the deployed interpreter, and
-    # setup-python ships no 3.9 for the newer runner images.
-    container: python:3.9
+    # The Dockerfile's base image, so tests run on the deployed interpreter.
+    container: python:3.13-slim
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
     - name: Install dependencies
       run: pip install -r requirements-dev.txt
     - name: Run tests
@@ -29,6 +28,6 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
     - name: Build the Docker image
       run: docker build . --file Dockerfile --tag my-image-name:$(date +%s)
